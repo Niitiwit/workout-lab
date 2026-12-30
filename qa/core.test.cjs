@@ -24,3 +24,21 @@ assert.ok(run('validDB(db)'))
 run("let tones=0;playTimerSound=()=>{tones++;return true};timerEnd=Date.now()-10;tick();tick()")
 assert.equal(run('tones'),1)
 console.log('Adaptive cycle, workout screens, port matching, blank reps, timer and storage passed.')
+
+run("activeId=null;db.settings.hybrid=true;db.settings.hybridStart=monday(selectedDate)")
+for(const d of [0,2,4]){
+ run('activeId=null;selectedDay='+d+';selectedDate=plusDate(db.settings.hybridStart,selectedDay);startSession(true)')
+ assert.equal(run('active().program'),7)
+ assert.ok(run('trainHTML().includes("Cable outlet")'))
+ assert.ok(run('validDB(db)'))
+}
+run('activeId=null;db.cardio.push({id:uid(),date:selectedDate,activity:"Boxing",minutes:"20"})')
+for(let d=0;d<84;d++){
+ run('selectedDate=plusDate(db.settings.hybridStart,'+d+')')
+ assert.ok(run('trainHTML().includes("Hybrid · V7") && planHTML().includes("Boxing")'))
+}
+run('db.settings.hybrid=false;selectedDay=0;selectedDate=db.settings.hybridStart;startSession()')
+assert.equal(run('active().program'),6)
+assert.ok(run('validDB(mergeBackup(JSON.parse(JSON.stringify(db))))'))
+assert.equal(run('db.sessions.length'),9)
+console.log('Hybrid dates, sessions, switching and backup passed.')
